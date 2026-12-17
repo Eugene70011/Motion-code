@@ -1,0 +1,6 @@
+build/
+models/
+assets/*
+!assets/README.md
+__pycache__/
+*.tmp.mp4

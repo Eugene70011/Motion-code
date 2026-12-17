@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#efece5}
+body{font-family:Inter,sans-serif;color:#111;-webkit-font-smoothing:antialiased}
+.mono{font-family:"DejaVu Sans Mono",monospace}
+#stage{position:absolute;inset:0;overflow:hidden}
+.sq{display:inline-block;width:9px;height:9px;border-radius:2px;background:#d71f30;vertical-align:middle}
+
+/* captions */
+#brand{position:absolute;left:110px;top:80px;font-family:"DejaVu Sans Mono",monospace;font-weight:700;font-size:20px;letter-spacing:3px}
+#brand .sq{width:16px;height:16px;margin-right:12px;margin-top:-4px}
+.lg{position:relative;display:inline-block;width:24px;height:24px;margin-right:14px;vertical-align:middle;margin-top:-5px}.lg i{position:absolute;width:15px;height:15px;border-radius:3px}.lg .b{right:0;top:0;background:#111}.lg .r{left:0;bottom:0;background:#d71f30}
+#brand span:not(.lg){font-weight:400;font-size:14px;letter-spacing:3px;color:#8a857b;margin-left:14px}
+#capwrap{position:absolute;left:110px;top:0;width:520px;height:1080px}
+.cap{position:absolute;left:0;top:300px;width:520px;opacity:0}
+.cap .num{font-family:"DejaVu Sans Mono",monospace;font-size:20px;letter-spacing:4px;color:#8a857b;margin-bottom:24px}
+.cap .num b{color:#d71f30}
+.cap h2{font-size:54px;line-height:1.06;font-weight:700;letter-spacing:-1.6px;margin-bottom:24px}
+.cap p{font-size:25px;line-height:1.45;color:#55524b}
+.cap p strong{color:#111;font-weight:600}
+#progress{position:absolute;left:110px;bottom:90px;display:flex;gap:9px}
+#progress i{display:block;width:40px;height:5px;border-radius:3px;background:#d9d5cc}
+#progress i.on{background:#111}
+
+/* laptop */
+#laptop{position:absolute;left:760px;top:120px;width:1090px}
+#lid{width:1090px;height:690px;border-radius:26px 26px 10px 10px;background:#161616;padding:16px 14px 18px;box-shadow:0 40px 80px rgba(0,0,0,.18)}
+#display{position:relative;width:1062px;height:656px;background:#f6f5f2;border-radius:6px;overflow:hidden}
+#base{width:1170px;height:26px;margin-left:-40px;background:linear-gradient(#d8d6d1,#b3b0aa);border-radius:2px 2px 18px 18px;position:relative}
+#base::before{content:"";position:absolute;left:50%;top:0;width:170px;height:9px;margin-left:-85px;background:#a9a6a0;border-radius:0 0 10px 10px}
+#chrome{position:absolute;top:0;left:0;right:0;height:72px;background:#e8e6e1;border-bottom:1px solid #d6d3cc;z-index:40}
+#tabsrow{height:38px;display:flex;align-items:flex-end;padding-left:78px;gap:4px}
+#dots{position:absolute;left:16px;top:14px;display:flex;gap:7px}
+#dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+#dots i:nth-child(2){background:#febc2e}#dots i:nth-child(3){background:#28c840}
+.btab{height:30px;border-radius:9px 9px 0 0;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:12px;color:#555;white-space:nowrap;overflow:hidden;width:200px}
+.btab.on{background:#fbfaf8;color:#111}
+.btab .fav{width:12px;height:12px;border-radius:3px;background:#9aa;flex:none}
+#urlbar{position:absolute;left:12px;right:12px;top:40px;height:26px;background:#fbfaf8;border-radius:13px;display:flex;align-items:center;padding:0 14px;font-size:12px;color:#444;gap:8px}
+#page{position:absolute;top:72px;left:0;right:0;bottom:0;overflow:hidden}
+
+/* mail */
+#mail{position:absolute;inset:0;background:#fff;z-index:30;display:flex}
+#mnav{width:190px;background:#f4f3f0;padding:20px 14px;font-size:13px;color:#444;border-right:1px solid #e6e3dc}
+#mnav .cmp{background:#111;color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;margin-bottom:18px;text-align:center}
+#mnav div.it{padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between}
+#mnav div.it.on{background:#e4e1da;font-weight:700;color:#111}
+#mbody{flex:1;padding:26px 40px;overflow:hidden}
+#mbody h1{font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:16px}
+.from{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.av{width:38px;height:38px;border-radius:50%;background:#d71f30;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.from b{font-size:14px}.from small{display:block;font-size:12px;color:#888}
+#mbody p{font-size:14px;line-height:1.6;color:#333;margin-bottom:12px}
+#creds{border:1.5px solid #e3e0d8;border-radius:12px;padding:16px 20px;margin:14px 0 18px;width:560px;transition:none}
+#creds .r{display:flex;font-size:14px;padding:6px 0;align-items:center}
+#creds .r span:first-child{width:130px;font-family:"DejaVu Sans Mono",monospace;font-size:10.5px;letter-spacing:1.8px;color:#8a857b}
+#creds .v{font-family:"DejaVu Sans Mono",monospace;font-size:14px}
+#mlink{color:#1a56db;text-decoration:underline}
+
+/* phone */
+#phone{position:absolute;left:640px;top:300px;width:470px;height:952px;border-radius:70px;background:#121212;padding:15px;box-shadow:0 40px 90px rgba(0,0,0,.25),0 0 0 2px #2a2a2a inset;transform-origin:0 0;z-index:60}
+#screen{position:relative;width:440px;height:922px;border-radius:56px;overflow:hidden;background:#f6f5f2}
+#notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:126px;height:36px;border-radius:20px;background:#121212;z-index:80}
+#sbar{position:absolute;top:0;left:0;right:0;height:58px;z-index:70;display:flex;justify-content:space-between;align-items:center;padding:6px 36px 0;font-weight:600;font-size:16px;background:#fff}
+#Pwrap{position:absolute;top:58px;left:0;right:0;bottom:0}
+
+/* portal instance */
+.portal{position:absolute;inset:0;background:#f6f5f2}
+.phdr{position:absolute;top:0;left:0;right:0;height:38px;background:#fff;border-bottom:1px solid #e6e3dc;z-index:14;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-family:"DejaVu Sans Mono",monospace;font-size:10px;letter-spacing:2px;font-weight:700}
+.phdr .sq{margin-right:8px;margin-top:-2px}
+.phdr .rt{font-weight:400;font-size:8.5px;color:#8a857b;letter-spacing:1px}
+.viewport{position:absolute;top:38px;left:0;right:0;bottom:0;overflow:hidden}
+.scroll{position:absolute;top:0;left:50%;width:432px;margin-left:-216px;padding:12px 0 60px}
+#Pwrap .scroll{width:408px;margin-left:-204px}
+.lbl{font-family:"DejaVu Sans Mono",monospace;font-size:9px;letter-spacing:1.6px;color:#8a857b;text-transform:uppercase}
+.card{background:#fff;border:1px solid #e3e0d8;border-radius:12px;padding:14px}
+.field{border:1px solid #dedad2;border-radius:9px;height:38px;display:flex;align-items:center;padding:0 12px;font-size:13px;background:#fff;margin-top:6px;white-space:nowrap;overflow:hidden}
+.field.ph{color:#a29e95}
+.field.focus{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.06);background:#eef2fb}
+.caret{display:inline-block;width:1.5px;height:16px;background:#111;margin-left:1px;vertical-align:middle}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;height:32px;border-radius:8px;border:1px solid #dedad2;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:#666}
+.tab.on{background:#111;border-color:#111;color:#fff}
+.tab.hov{box-shadow:0 0 0 3px rgba(215,31,48,.28)}
+.mb{margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.rm{font-size:10px;color:#777;text-decoration:underline}
+.ptsrow{display:flex;gap:12px;margin-top:10px}
+.pts{width:62px}
+.pts .field{height:30px;padding:0 8px;font-family:"DejaVu Sans Mono",monospace;font-size:12px}
+.units{flex:1}
+.chk{display:flex;align-items:center;gap:9px;border:1px solid #dedad2;border-radius:9px;height:32px;padding:0 10px;font-size:12px;margin-top:6px;background:#fff}
+.chk.sel{border-color:#111;border-width:1.5px}
+.box{width:14px;height:14px;border:1.5px solid #999;border-radius:3px;display:flex;align-items:center;justify-content:center;flex:none;background:#fff}
+.box.on{background:#d71f30;border-color:#d71f30}
+.box.on::after{content:"";width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.btn{height:38px;border-radius:9px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}
+.btn.press{transform:scale(.97);background:#333}
+.p2wrap{overflow:hidden}
+.sumrow{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #e3e0d8;padding-top:10px;margin:12px 0 8px}
+.sumrow .big{font-family:"DejaVu Sans Mono",monospace;font-weight:700;font-size:20px}
+.sumrow.flash{background:#fff3c4;border-radius:6px}
+.ack{border:1.5px solid #d71f30;border-radius:12px;background:#fff;padding:14px;display:flex;gap:12px}
+.ack .box{margin-top:2px;width:17px;height:17px}
+.ack p{font-weight:700;font-size:12.5px;line-height:1.38;margin-bottom:9px}
+.ack small{font-size:10px;color:#888}
+.tc h4{font-size:12.5px;margin-bottom:6px}
+.tc .txt{font-size:10.5px;color:#777;line-height:1.5;height:80px;overflow:hidden}
+.tc .agree{display:flex;gap:10px;align-items:center;border:1px solid #dedad2;border-radius:9px;padding:10px;margin-top:10px;font-size:12px;font-weight:600}
+.toast{position:absolute;left:50%;width:360px;margin-left:-180px;bottom:30px;background:#111;color:#fff;border-radius:14px;padding:15px 18px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:600;z-index:30;opacity:0}
+.toast .tick{width:26px;height:26px;border-radius:50%;background:#2e9e5b;display:flex;align-items:center;justify-content:center}
+.toast .tick::after{content:"";width:10px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.job{background:#fff;border:1px solid #e3e0d8;border-radius:11px;padding:11px 13px;margin-bottom:7px}
+.job.open{border-color:#111;border-width:1.5px}
+.job .a{font-weight:700;font-size:12px}
+.job .s{font-family:"DejaVu Sans Mono",monospace;font-size:8.5px;letter-spacing:1.2px;color:#8a857b;margin-top:3px}
+.job .pr{font-family:"DejaVu Sans Mono",monospace;font-size:11.5px;font-weight:700}
+.job .pr span{color:#aaa;font-weight:400;margin-left:8px}
+.det{overflow:hidden}
+.det table{margin-top:9px;font-size:11.5px;border-collapse:collapse}
+.det td{padding:2.5px 0}
+.det td:first-child{font-family:"DejaVu Sans Mono",monospace;font-size:8.5px;letter-spacing:1.2px;color:#8a857b;width:92px}
+.photos{display:flex;gap:6px;margin-top:9px}
+.photos div{flex:1;height:78px;border-radius:7px;position:relative;background-size:cover;background-position:center}
+.photos span{position:absolute;left:6px;bottom:5px;font-family:"DejaVu Sans Mono",monospace;font-size:8px;color:#fff;letter-spacing:1px;background:rgba(0,0,0,.45);padding:2px 5px;border-radius:3px}
+.nophoto{font-family:"DejaVu Sans Mono",monospace;font-size:8px;letter-spacing:1.2px;color:#8a857b;margin-top:9px}
+
+/* login (matches portal) */
+.login{position:absolute;inset:0;background:#f6f5f2;z-index:20;display:flex;justify-content:center}
+.login .col{width:300px;margin-top:110px}
+.login .bnd{font-family:"DejaVu Sans Mono",monospace;font-size:10px;font-weight:700;letter-spacing:2px;margin-bottom:22px}
+.login .bnd .sq{margin-right:8px;margin-top:-2px}
+.login h3{font-size:23px;font-weight:700;letter-spacing:-.5px}
+.login .sub{font-size:11px;color:#888;margin:7px 0 24px}
+.login .lbl{font-size:7.5px;margin-top:14px}
+.login .field{height:36px;font-size:12px;border-radius:10px}
+.login .btn{height:36px;font-size:12px;margin-top:34px;border-radius:10px}
+.login .foot{font-size:9.5px;color:#888;text-align:center;margin-top:22px;line-height:1.4}
+#Pwrap .login .col{width:340px;margin-top:150px}
+
+/* cursors */
+#touch{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(17,17,17,.20);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:200;opacity:0}
+.ring{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #d71f30;z-index:199;opacity:0}
+#arrow{position:absolute;width:24px;height:34px;z-index:201;opacity:0}
+
+/* full-screen cards */
+.full{position:absolute;inset:0;background:#111;color:#fff;z-index:300;opacity:0;display:flex;flex-direction:column;justify-content:center;padding:0 170px}
+.full .k{font-family:"DejaVu Sans Mono",monospace;font-size:22px;letter-spacing:5px;color:#d71f30;margin-bottom:30px}
+.full h1{font-size:110px;line-height:1;font-weight:800;letter-spacing:-4px}
+.full .lead{font-size:34px;color:#b9b5ac;margin-top:30px}
+#notes{background:#f6f5f2;color:#111}
+#notes h1{font-size:84px;margin-bottom:56px}
+.note{display:flex;gap:34px;align-items:flex-start;padding:26px 0;border-top:1.5px solid #ddd8ce;opacity:0}
+.note .n{font-family:"DejaVu Sans Mono",monospace;font-size:26px;color:#d71f30;padding-top:6px;width:60px}
+.note .t{font-size:36px;line-height:1.3;font-weight:500;max-width:1350px}
+.note .t b{font-weight:800}
+</style></head>
+<body><div id="stage">
+
+<div id="brand"><span class="lg"><i class="r"></i><i class="b"></i></span>PICKUPPRO<span>CLIENT PORTAL GUIDE</span></div>
+<div id="capwrap"></div>
+<div id="progress"></div>
+
+<div id="laptop"><div id="lid"><div id="display">
+  <div id="chrome">
+    <div id="dots"><i></i><i></i><i></i></div>
+    <div id="tabsrow">
+      <div class="btab" id="bt1"><span class="fav"></span>Inbox (1)</div>
+      <div class="btab" id="bt2"><span class="sq" style="flex:none"></span><span id="bt2t">PickUpPro · Client sign in</span></div>
+    </div>
+    <div id="urlbar"><span style="color:#888">🔒</span><span id="url">https://mail.xxxxx.com/inbox</span></div>
+  </div>
+  <div id="page">
+    <div id="Lwrap" style="position:absolute;inset:0"></div>
+    <div id="mail">
+      <div id="mnav"><div class="cmp">Compose</div><div class="it on"><span>Inbox</span><span>1</span></div><div class="it">Starred</div><div class="it">Sent</div><div class="it">Drafts</div></div>
+      <div id="mbody">
+        <h1>Your PickUpPro booking portal – login &amp; how to add daily jobs</h1>
+        <div class="from"><div class="av">E</div><div><b>Eugene · PickUpPro</b><small>to xxxxx@xxxxx.com.au</small></div></div>
+        <p>Hi xxxxx,<br>We've set up a PickUpPro portal so your team can book daily pickups directly. It works on iPhone, Android and desktop.</p>
+        <div id="creds">
+          <div class="r"><span>PORTAL LINK</span><span class="v" id="mlink">https://xxxxxxxxxx</span></div>
+          <div class="r"><span>ADDRESS</span><span class="v">xxxxx@xxxxx.com.au</span></div>
+          <div class="r"><span>PASSWORD</span><span class="v">xxxxxxxx</span></div>
+        </div>
+        <p>Kind regards,<br>Eugene<br>PickUpPro</p>
+      </div>
+    </div>
+  </div>
+</div></div><div id="base"></div></div>
+
+<div id="phone"><div id="screen">
+  <div id="notch"></div>
+  <div id="sbar"><span>9:41</span><span style="font-size:13px">●●● ▮</span></div>
+  <div id="Pwrap"></div>
+</div></div>
+
+<div class="ring" id="ringP"></div><div id="touch"></div>
+<div class="ring" id="ringL"></div>
+<svg id="arrow" viewBox="0 0 24 34"><path d="M2 2 L2 27 L8.5 21 L13 31 L17 29.2 L12.6 19.6 L21 19.6 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+
+<div class="full" id="intro"><div class="k">PICKUPPRO · CLIENT PORTAL</div><h1>Booking your daily<br>pickups, start to finish.</h1><div class="lead">Sign in, add your jobs and track them, on your phone or computer.</div></div>
+
+<div class="full" id="notes"><div class="k">WORTH REMEMBERING</div><h1>A few things to note</h1>
+  <div class="note"><div class="n">01</div><div class="t">Leave all waste <b>on the nature strip</b> outside the house, otherwise the pickup can't be made.</div></div>
+  <div class="note"><div class="n">02</div><div class="t">Same-day bookings close at <b>8:00 AM</b>. After that, the earliest date is the next day.</div></div>
+  <div class="note"><div class="n">03</div><div class="t">Any changes must be made <b>by 9:30 AM</b> on the same day, otherwise they may be chargeable.</div></div>
+  <div class="note" style="border-bottom:1.5px solid #ddd8ce"><div class="n">04</div><div class="t">Issues with the app or an order? <b>Contact Ernest or Eugene.</b></div></div>
+</div>
+
+<div class="full" id="outro"><div class="k">PICKUPPRO</div><h1>That's it.</h1><div class="lead">Book your whole day's run in a couple of minutes, from any phone or computer.</div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const lerp=(a,b,p)=>a+(b-a)*p;
+const D=7.4;
+
+// dummy site photos
+const scene=(items)=>`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'>
+<rect width='160' height='100' fill='#c4d6e2'/>
+<rect y='18' width='160' height='46' fill='#d8ccb6'/>
+${Array.from({length:16},(_,i)=>`<rect x='${i*10+1}' y='30' width='8' height='34' fill='#cdbfa6'/>`).join('')}
+<rect x='96' y='6' width='56' height='58' fill='#efe9df'/><rect x='104' y='20' width='16' height='16' fill='#8fa7b5'/><rect x='128' y='34' width='14' height='30' fill='#8a6a4e'/>
+<polygon points='92,8 124,-8 156,8' fill='#7b5a4a'/>
+<rect y='62' width='160' height='26' fill='#7da257'/>
+<rect y='62' width='160' height='3' fill='#b8b3a8'/>
+<rect y='86' width='160' height='14' fill='#5f5f60'/>
+${items?`<rect x='18' y='48' width='38' height='28' rx='2' fill='#d3d4d0' stroke='#8d8f8b'/>
+${[0,1,2,3,4].map(i=>`<line x1='22' x2='52' y1='${53+i*4.5}' y2='${53+i*4.5}' stroke='#9c9e99' stroke-width='1.2'/>`).join('')}
+<path d='M66 74 C70 58 92 58 98 68 S118 80 128 66 S146 60 150 72' fill='none' stroke='#9a9a96' stroke-width='9' stroke-linecap='round'/>
+<path d='M66 74 C70 58 92 58 98 68 S118 80 128 66 S146 60 150 72' fill='none' stroke='#cfcfcb' stroke-width='9' stroke-dasharray='2 3' stroke-linecap='round'/>`:''}
+</svg>`;
+const BEFORE='url("data:image/svg+xml,'+encodeURIComponent(scene(true))+'")';
+const AFTER='url("data:image/svg+xml,'+encodeURIComponent(scene(false))+'")';
+
+const job=(k,addr,meta,det)=>`<div class="job" data-k="${k}"><div class="row"><div><div class="a">${addr}</div><div class="s">${meta}</div></div><div class="pr">$xxx.xx<span>+</span></div></div>${det?`<div class="det" data-k="${k}d">${det}</div>`:''}</div>`;
+const tbl=rows=>'<table>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+
+function portal(right){return `<div class="portal">
+ <div class="phdr"><span><span class="sq"></span>PICKUPPRO</span><span class="rt">${right}</span></div>
+ <div class="viewport"><div class="scroll">
+  <div class="tabs"><div class="tab" data-k="tabAdd">Add job</div><div class="tab" data-k="tabOv">Overview</div></div>
+  <div data-k="vAdd">
+   <div class="card mb"><div class="lbl">Pickup date</div>
+    <div class="field mono" data-k="fDate" style="width:150px;height:30px;font-size:12px">dd/mm/yyyy</div>
+    <div class="lbl" data-k="hint" style="margin-top:7px;font-size:8px;padding:2px 3px;border-radius:3px">Today's run has closed (8AM cut-off) — earliest is the next day</div></div>
+   ${[1,2].map(n=>`${n==2?'<div class="p2wrap" data-k="p2wrap">':''}<div class="card mb" data-k="p${n}">
+    <div class="row"><div class="lbl">Pickup ${n}</div><div class="rm">Remove</div></div>
+    <div class="lbl" style="margin-top:12px">Pickup address</div><div class="field" data-k="a${n}"></div>
+    <div class="ptsrow"><div class="pts"><div class="lbl">PTS</div><div class="field" data-k="t${n}"></div></div>
+     <div class="units"><div class="lbl">Units</div>
+      <div class="chk" data-k="h${n}"><div class="box"></div>Ducted heater</div>
+      <div class="chk" data-k="e${n}"><div class="box"></div>Evap cooler</div></div></div>
+    <div class="lbl" style="margin-top:12px">Notes for the driver (optional)</div><div class="field" data-k="n${n}"></div>
+   </div>${n==2?'</div>':''}`).join('')}
+   <div class="btn" data-k="bAdd">+ Add another pickup</div>
+   <div class="sumrow" data-k="sum"><div class="lbl" data-k="sumN">1 pickup</div><div class="big" data-k="sumP">0 PTS</div></div>
+   <div class="ack mb" data-k="ack"><div class="box" data-k="ackBox"></div><div>
+    <p>The waste needs to be left on the nature strip outside the house, or else pickups will not be made.</p>
+    <p>All order changes must be made by 9:30 AM of that same day, otherwise it would be chargeable.</p>
+    <p>For any issues regarding the app or orders, reach out to Ernest or Eugene.</p>
+    <small>I have read and understood the above.</small></div></div>
+   <div class="card mb tc"><h4>Customer Terms &amp; Conditions</h4>
+    <div class="txt">By booking a pickup with PickUpPro, you agree to the following terms.<br><br>ITEM DESCRIPTION &amp; CONDITION: You confirm that the item(s) described at booking are accurately represented in type, quantity, size and condition…</div>
+    <div class="agree"><div class="box" data-k="tcBox"></div>I have read and agree to the Terms &amp; Conditions.</div></div>
+   <div class="btn" data-k="bSub" style="margin-top:14px">Submit pickups</div>
+  </div>
+  <div data-k="vOv" style="display:none">
+   <div data-k="newJobs">
+    ${job('jn1','12 Sample Street, Dandenong VIC','2026-12-18 · BOOKED',tbl([['JOB','<span class=mono>#A41C</span>'],['COLLECTED','Evap cooler · 8 PTS'],['BOOKED FOR','<span class=mono>2026-12-18</span>'],['PRICE','<span class=mono>$xxx.xx incl. GST</span>'],['PICKED UP','—']])+'<div class="nophoto">NO PHOTOS YET — THEY APPEAR ONCE THE DRIVER HAS BEEN.</div>')}
+    ${job('jn2','5 Example Court, Berwick VIC','2026-12-18 · BOOKED')}
+   </div>
+   ${job('j1','18 Sample Rd, Hallam VIC','2026-12-17 · DRIVER ON THE WAY')}
+   ${job('j2','4/2 Example St, Pakenham VIC','2026-12-17 · DRIVER ON THE WAY')}
+   ${job('j3','7 Placeholder Ave, Clyde North VIC','2026-12-16 · COMPLETED',tbl([['JOB','<span class=mono>#C27F</span>'],['COLLECTED','Ducted heater + Evap cooler'],['BOOKED FOR','<span class=mono>2026-12-16</span>'],['PRICE','<span class=mono>$xxx.xx incl. GST</span>'],['PICKED UP','16 Dec, 7:12 am']])+`<div class="photos"><div style='background-image:${BEFORE.replace(/'/g,"&#39;")}'><span>BEFORE</span></div><div style='background-image:${AFTER.replace(/'/g,"&#39;")}'><span>AFTER</span></div></div>`)}
+   ${job('j4','21 Specimen St, Cranbourne VIC','2026-12-16 · COMPLETED')}
+   ${job('j5','3/9 Model Lane, Keysborough VIC','2026-12-15 · COMPLETED')}
+   ${job('j6','48 Demo Road, Narre Warren VIC','2026-12-15 · COMPLETED')}
+  </div>
+ </div></div>
+ <div class="toast" data-k="toast"><div class="tick"></div>2 pickups submitted</div>
+ <div class="login" data-k="login"><div class="col">
+  <div class="bnd"><span class="sq"></span>PICKUPPRO</div>
+  <h3>Client sign in</h3><div class="sub">Use the address and password PickUpPro gave you.</div>
+  <div class="lbl">Address</div><div class="field" data-k="lu"></div>
+  <div class="lbl">Password</div><div class="field" data-k="lp"></div>
+  <div class="btn" data-k="bLogin">Sign in</div>
+  <div class="foot">Need access or forgotten your password? Reach out to Ernest or Eugene.</div>
+ </div></div>
+</div>`;}
+$('Pwrap').innerHTML=portal('SIGN OUT');
+$('Lwrap').innerHTML=portal('XXXXX PTY LTD &nbsp; SIGN OUT');
+const I={P:$('Pwrap'),L:$('Lwrap')};
+I.P.scale=0.78; I.L.scale=1;
+const q=(ins,k)=>ins.querySelector(`[data-k="${k}"]`);
+
+const CAPS=[
+ [3.6,11.2,"Open your welcome email","It has your <strong>portal link</strong>, your sign-in <strong>address</strong> and <strong>password</strong>. Click the link to open the portal."],
+ [11.2,18.0,"Sign in","Enter the address and password from the email, then tap <strong>Sign in</strong>. Works on <strong>phone and computer</strong>."],
+ [18.0,26.0,"Two tabs","<strong>Add job</strong>: book new pickups.<br><strong>Overview</strong>: every job with its status and price. Tap one for details and <strong>before/after photos</strong>."],
+ [18.6+D,23.2+D,"Choose the pickup date","Same-day bookings close at <strong>8:00 AM</strong>. After that, the earliest date is the next day."],
+ [23.2+D,27.4+D,"Enter the address","Street, suburb and postcode. Include the <strong>unit number</strong> if there is one."],
+ [27.4+D,31.6+D,"Add PTS and units","<strong>PTS</strong>: number of points at the job (1–50). Tick <strong>Ducted heater</strong>, <strong>Evap cooler</strong>, or both."],
+ [31.6+D,35.4+D,"Note for the driver","Optional. Access details, timing, anything the driver should know."],
+ [35.4+D,43.6+D,"Add the rest of the day","Tap <strong>+ Add another pickup</strong> for each address. Book the whole run in one go."],
+ [43.6+D,51.4+D,"Confirm and submit","Tick the <strong>acknowledgement</strong> and the <strong>Terms &amp; Conditions</strong>, then tap <strong>Submit pickups</strong>."],
+ [51.4+D,58.6+D,"Track it in Overview","New jobs appear at the top. Photos are added once the driver has been."],
+];
+const cw=$('capwrap'), pg=$('progress');
+CAPS.forEach((c,i)=>{const d=document.createElement('div');d.className='cap';
+ d.innerHTML=`<div class="num"><b>${String(i+1).padStart(2,'0')}</b> / ${CAPS.length}</div><h2>${c[2]}</h2><p>${c[3]}</p>`;cw.appendChild(d);
+ pg.appendChild(document.createElement('i'));});
+const capEls=[...cw.children], bars=[...pg.children];
+
+function typeField(el,t,start,end,text,ph,focusEnd){
+  const p=seg(t,start,end); const n=Math.round(p*text.length);
+  const focused=t>=start-0.35 && t<(focusEnd??end+0.5);
+  const s=text.slice(0,n);
+  if(!s) el.innerHTML=(focused?'<span class="caret"></span>':'')+`<span style="color:#a29e95">${ph}</span>`;
+  else el.innerHTML=s.replace(/ /g,'&nbsp;')+(focused&&Math.floor(t*2.2)%2===0?'<span class="caret"></span>':'');
+  el.classList.toggle('focus',focused);
+}
+function check(el,on){el.querySelector('.box').classList.toggle('on',on); el.classList.toggle('sel',on);}
+
+// cursor targets: [time, key, tap, laptopOnly]
+const CUR=[
+ [9.6,'#mlink',1,1],
+ [12.1,'lu',1],[14.5,'lp',1],[16.3,'bLogin',1],
+ [19.0,'tabAdd',0],[20.2,'tabOv',1],[21.6,'j3',1],[24.9,'tabAdd',1],
+ [19.8+D,'fDate',1],
+ [24.2+D,'a1',1],[28.2+D,'t1',1],[29.4+D,'e1',1],[32.2+D,'n1',1],
+ [36.2+D,'bAdd',1],[37.8+D,'a2',1],[40.0+D,'t2',1],[40.9+D,'h2',1],[41.6+D,'e2',1],
+ [45.0+D,'ackBox',1],[46.6+D,'tcBox',1],[48.2+D,'bSub',1],
+ [52.4+D,'tabOv',1],[54.4+D,'jn1',1],
+];
+
+function off(ins,k){let el=q(ins,k),y=0; while(el&&!el.classList.contains('scroll')){y+=el.offsetTop;el=el.offsetParent;} return y;}
+
+function state(ins,t){
+  // login
+  typeField(q(ins,'lu'),t,12.4,14.0,'xxxxx@xxxxx.com.au','you@example.com.au',14.4);
+  const nd=Math.round(seg(t,14.8,15.6)*8), lp=q(ins,'lp'), lf=t>14.4&&t<16.2;
+  lp.innerHTML=nd?'•'.repeat(nd).split('').join('&#8201;'):(lf?'<span class="caret"></span>':'')+'<span style="color:#a29e95">••••••••</span>';
+  lp.classList.toggle('focus',lf);
+  q(ins,'bLogin').classList.toggle('press',t>16.35&&t<16.6);
+  const lo=1-seg(t,16.9,17.4); q(ins,'login').style.opacity=lo; q(ins,'login').style.display=lo<=0?'none':'flex';
+
+  const ov=(t>=20.3&&t<25.0)||t>=52.5+D;
+  q(ins,'tabAdd').classList.toggle('on',!ov); q(ins,'tabOv').classList.toggle('on',ov);
+  q(ins,'tabAdd').classList.toggle('hov',t>18.6&&t<19.7);
+  q(ins,'vAdd').style.display=ov?'none':'block'; q(ins,'vOv').style.display=ov?'block':'none';
+  q(ins,'newJobs').style.display=t>=48.3+D?'block':'none';
+
+  const dOn=t>=20.4+D, fd=q(ins,'fDate'); fd.textContent=dOn?'18/12/2026':'dd/mm/yyyy';
+  fd.classList.toggle('ph',!dOn); fd.classList.toggle('focus',t>19.6+D&&t<20.9+D);
+  const hh=t>20.9+D&&t<23.0+D, hint=q(ins,'hint'); hint.style.background=hh?'#fff3c4':'transparent'; hint.style.color=hh?'#111':'#8a857b';
+
+  typeField(q(ins,'a1'),t,24.5+D,26.6+D,'12 Sample Street, Dandenong VIC 3175','Street, suburb and postcode',27.6+D);
+  typeField(q(ins,'t1'),t,28.5+D,28.7+D,'8','1–50',29.1+D);
+  check(q(ins,'h1'),false); check(q(ins,'e1'),t>=29.5+D);
+  typeField(q(ins,'n1'),t,32.5+D,34.0+D,'Pickup after 11 AM','Anything the driver should know',34.6+D);
+
+  const p2=q(ins,'p2'), H=p2.offsetHeight+10, ex=ease(seg(t,36.35+D,36.95+D));
+  q(ins,'p2wrap').style.height=(ex*H)+'px'; p2.style.opacity=ex;
+  q(ins,'bAdd').classList.toggle('press',t>36.25+D&&t<36.5+D);
+  typeField(q(ins,'a2'),t,38.1+D,39.6+D,'5 Example Court, Berwick VIC 3806','Street, suburb and postcode',39.8+D);
+  typeField(q(ins,'t2'),t,40.25+D,40.45+D,'12','1–50',40.7+D);
+  check(q(ins,'h2'),t>=41.0+D); check(q(ins,'e2'),t>=41.7+D);
+  typeField(q(ins,'n2'),t,999,999,'','Anything the driver should know',0);
+
+  const two=t>=36.4+D, pts=(t>=28.6+D?8:0)+(t>=40.4+D?12:0);
+  q(ins,'sumN').textContent=two?'2 pickups':'1 pickup'; q(ins,'sumP').textContent=pts+' PTS';
+  q(ins,'sum').classList.toggle('flash',t>42.2+D&&t<43.6+D);
+  q(ins,'ackBox').classList.toggle('on',t>=45.1+D); q(ins,'tcBox').classList.toggle('on',t>=46.7+D);
+  q(ins,'bSub').classList.toggle('press',t>48.25+D&&t<48.5+D);
+  const ts=eo(seg(t,48.5+D,48.9+D))*(1-seg(t,51.2+D,51.6+D)), toast=q(ins,'toast');
+  toast.style.opacity=ts; toast.style.transform=`translateY(${(1-ts)*30}px)`;
+
+  const expand=(k,p)=>{const d=q(ins,k+'d'); d.style.height='auto'; const h=d.scrollHeight; d.style.height=(p*h)+'px'; q(ins,k).classList.toggle('open',p>0);};
+  expand('j3',t<25?ease(seg(t,21.7,22.3)):0);
+  expand('jn1',ease(seg(t,54.5+D,55.1+D)));
+
+  const vh=ins.querySelector('.viewport').clientHeight, sh=ins.querySelector('.scroll').scrollHeight, maxS=Math.max(0,sh-vh);
+  const SK=[[0,()=>0],[22.4+D,()=>off(ins,'p1')-12],[30.6+D,()=>off(ins,'p1')+90],[36.9+D,()=>off(ins,'p2')-12],[42.0+D,()=>off(ins,'sum')-vh*0.32],[44.0+D,()=>off(ins,'ack')-30],[46.0+D,()=>maxS],[51.6+D,()=>0]];
+  let s=0; for(const [st,fn] of SK){ if(t<st)break; s=lerp(s,cl(fn(),0,maxS),ease(seg(t,st,st+0.8))); }
+  if(ov) s=0;
+  ins.querySelector('.scroll').style.transform=`translateY(${-s}px)`;
+}
+
+function target(ins,k){
+  const el=k[0]==='#'?$(k.slice(1)):q(ins,k); const r=el.getBoundingClientRect();
+  const x=r.width>200? r.left+Math.min(r.width,160*ins.scale)*0.45 : r.left+r.width/2;
+  return [x,r.top+r.height/2];
+}
+function cursor(ins,t,list,el,ring,vis,isArrow){
+  let ci=-1; for(let i=0;i<list.length;i++) if(t>=list[i][0]-0.6) ci=i;
+  let x,y;
+  if(ci<0){[x,y]=target(ins,list[0][1]); x+=90; y+=160;}
+  else{ const [x1,y1]=target(ins,list[ci][1]); let [x0,y0]=ci>0?target(ins,list[ci-1][1]):[x1+90,y1+160];
+    const p=ease(seg(t,list[ci][0]-0.6,list[ci][0])); x=lerp(x0,x1,p); y=lerp(y0,y1,p);}
+  let tap=0; list.forEach(c=>{if(!c[2])return; const d=t-(c[0]+0.08); if(d>=0&&d<0.45) tap=d/0.45;});
+  el.style.left=x+'px'; el.style.top=y+'px'; el.style.opacity=vis;
+  if(!isArrow) el.style.transform=`scale(${tap>0&&tap<0.35?0.82:1})`;
+  ring.style.left=x+'px'; ring.style.top=y+'px'; ring.style.opacity=tap>0?(1-tap)*vis:0;
+  ring.style.transform=`scale(${(isArrow?0.6:1)*(1+tap*1.4)})`;
+}
+
+function render(t){
+  $('intro').style.opacity=1-seg(t,3.0,3.6);
+  $('intro').querySelector('h1').style.transform=`translateY(${(1-eo(seg(t,0.2,1.2)))*30}px)`;
+  $('intro').querySelector('.lead').style.opacity=seg(t,0.9,1.7);
+  $('notes').style.opacity=seg(t,58.6+D,59.3+D)*(t<73.1+D?1:0);
+  [...document.querySelectorAll('.note')].forEach((n,i)=>{const p=eo(seg(t,59.6+D+i*1.6,60.3+D+i*1.6));n.style.opacity=p;n.style.transform=`translateY(${(1-p)*24}px)`;});
+  $('notes').querySelector('h1').style.transform=`translateY(${(1-eo(seg(t,58.8+D,59.6+D)))*20}px)`;
+  $('outro').style.opacity=seg(t,72.4+D,73.0+D); $('outro').style.zIndex=310;
+
+  // devices entrance
+  const le=eo(seg(t,3.2,4.2)); $('laptop').style.transform=`translateY(${(1-le)*60}px)`; $('laptop').style.opacity=le;
+  const pe=eo(seg(t,11.0,11.9)); $('phone').style.transform=`translateY(${(1-pe)*120}px) scale(0.78)`; $('phone').style.opacity=pe;
+
+  // mail + browser tabs
+  const tabIn=ease(seg(t,9.85,10.25));
+  $('bt2').style.width=(tabIn*210)+'px'; $('bt2').style.padding=tabIn>0?'0 14px':'0'; $('bt2').style.opacity=tabIn;
+  const onPortal=t>=10.2;
+  $('bt1').classList.toggle('on',!onPortal); $('bt2').classList.toggle('on',onPortal);
+  $('bt2t').textContent=t>=17.2?'PickUpPro · Bookings':'PickUpPro · Client sign in';
+  $('url').textContent=onPortal?'https://xxxxxxxxxx':'https://mail.xxxxx.com/inbox';
+  const mo=1-seg(t,10.3,10.75); $('mail').style.opacity=mo; $('mail').style.display=mo<=0?'none':'flex';
+  const mb=eo(seg(t,4.0,4.8)); $('mbody').style.opacity=mb; $('mbody').style.transform=`translateY(${(1-mb)*16}px)`;
+  const hl=seg(t,5.8,6.3)*(1-seg(t,9.0,9.4)); $('creds').style.background=`rgba(255,243,196,${hl})`; $('creds').style.borderColor=hl>0.5?'#e5c96a':'#e3e0d8';
+
+  // captions
+  let cur=-1;
+  CAPS.forEach((c,i)=>{const a=seg(t,c[0],c[0]+0.45)*(1-seg(t,c[1]-0.3,c[1]));
+    capEls[i].style.opacity=a; capEls[i].style.transform=`translateY(${(1-eo(seg(t,c[0],c[0]+0.5)))*26}px)`;
+    if(t>=c[0])cur=i;});
+  bars.forEach((b,i)=>b.classList.toggle('on',i<=cur));
+
+  state(I.P,t); state(I.L,t);
+
+  const endV=1-seg(t,57.6+D,58.2+D);
+  cursor(I.L,t,CUR,$('arrow'),$('ringL'),seg(t,7.6,8.0)*endV,true);
+  cursor(I.P,t,CUR.filter(c=>!c[3]),$('touch'),$('ringP'),seg(t,11.7,12.0)*endV,false);
+}
+window.render=render; render(0);
+</script>
+</body></html>
